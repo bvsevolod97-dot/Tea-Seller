@@ -1,0 +1,12 @@
+import type { Product } from '../types/product';
+export const REQUIRED_HEADERS = ['product_id','active','category','form','name','package_label','package_weight_g','price_rub','stock_g','sort_order','note'] as const;
+export type CatalogHeader = typeof REQUIRED_HEADERS[number];
+export type RawRow = Record<string, unknown>;
+export const normalizeText = (v: unknown) => String(v ?? '').replace(/^\uFEFF/, '').trim().replace(/[ \t\u00A0]+/g, ' ');
+export const normalizeHeader = (v: string) => normalizeText(v);
+export const parseNumberValue = (v: unknown): number => { const raw = typeof v === 'number' ? String(v) : normalizeText(v).replace(/[ \u00A0]/g, '').replace(',', '.'); const n = Number(raw); if (!Number.isFinite(n)) throw new Error('не является числом'); return n; };
+export const parseBooleanValue = (v: unknown): boolean => { if (typeof v === 'boolean') return v; const s = normalizeText(v).toLowerCase(); if (s === 'true' || s === '1') return true; if (s === 'false' || s === '0') return false; throw new Error('active должен быть TRUE или FALSE'); };
+export const isEmptyRow = (row: RawRow) => REQUIRED_HEADERS.every((h) => normalizeText(row[h]) === '');
+export function validateHeaders(headers: string[]): string[] { const normalized = headers.map(normalizeHeader); return REQUIRED_HEADERS.filter((h) => !normalized.includes(h)); }
+export function rowToProduct(row: RawRow): Product { const product: Product = { id: normalizeText(row.product_id), active: parseBooleanValue(row.active), category: normalizeText(row.category), form: normalizeText(row.form), name: normalizeText(row.name), packageLabel: normalizeText(row.package_label), packageWeightGrams: parseNumberValue(row.package_weight_g), priceRub: parseNumberValue(row.price_rub), stockGrams: parseNumberValue(row.stock_g), sortOrder: parseNumberValue(row.sort_order), note: normalizeText(row.note) || undefined };
+  if (!product.id) throw new Error('product_id пуст'); if (!product.category) throw new Error('category пуст'); if (!product.name) throw new Error('name пуст'); if (!product.packageLabel) throw new Error('package_label пуст'); if (product.packageWeightGrams <= 0) throw new Error('package_weight_g должен быть больше нуля'); if (product.priceRub < 0) throw new Error('price_rub не может быть отрицательной'); if (product.stockGrams < 0) throw new Error('stock_g не может быть отрицательным'); if (!Number.isInteger(product.sortOrder) || product.sortOrder < 0) throw new Error('sort_order должен быть неотрицательным целым числом'); return product; }
