@@ -1,0 +1,15 @@
+import { describe, expect, it, beforeEach } from 'vitest';
+import { parseCatalogCsv, REQUIRED_HEADERS } from './catalogParser';
+import { addToCart, calculateTotals, deriveCartLines, syncCartWithCatalog } from './cartService';
+import { buildOrderCsv, buildOrderData } from './orderService';
+import { loadCart, loadCatalogCache, saveCart, saveCatalogCache } from './storage';
+const h=REQUIRED_HEADERS.join(';');
+const csv=`${h}\ntea-002; TRUE; Шу Пуэр; Блин 357 г; Темная яшма; 25 г; 25; 220; 344; 20; кавычка " и ; перенос\ntea-005; TRUE; Шу Пуэр; Плитка 36 г; Пробиотик; 1 шт.; 36; 400; 72; 50;\ntea-006; TRUE; Шу Пуэр; Плитка 60 г; Му Е Чунь; 15 г; 15; 250; 13; 60;\ntea-016; TRUE; Шу Пуэр; Блин 100 г; Мэнхайский пломбир; 1 блин; 100; 200; 0; 160;`;
+describe('cart and order',()=>{ beforeEach(()=>localStorage.clear()); const products=parseCatalogCsv(csv).products;
+ it('считает тестовые фасовки',()=>expect(products.map(p=>p.maxPackages)).toEqual([13,2,0,0]));
+ it('считает сумму позиции и запрещает превышение остатка',()=>{ const items=addToCart([],products[0],99); expect(items[0].quantity).toBe(13); expect(deriveCartLines(items,products)[0].lineTotal).toBe(2860); });
+ it('обновляет цену и уменьшает количество после остатка',()=>{ const next=parseCatalogCsv(`${h}\ntea-002; TRUE; Шу Пуэр; Блин 357 г; Темная яшма; 25 г; 25; 300; 50; 20;`).products; const r=syncCartWithCatalog([{productId:'tea-002',quantity:5}],products,next); expect(r.items[0].quantity).toBe(2); expect(r.notifications.join(' ')).toContain('изменилась'); });
+ it('обрабатывает active FALSE и исчезнувший товар',()=>{ const inactive=parseCatalogCsv(`${h}\ntea-002; FALSE; Шу Пуэр; Блин 357 г; Темная яшма; 25 г; 25; 220; 344; 20;`).products; expect(deriveCartLines([{productId:'tea-002',quantity:1}],inactive)[0].status).toBe('inactive'); expect(deriveCartLines([{productId:'missing',quantity:1}],inactive)[0].status).toBe('removed'); });
+ it('сохраняет корзину и восстанавливает каталог из кэша',()=>{ saveCart([{productId:'tea-002',quantity:1}]); saveCatalogCache({products,loadedAt:'2026-01-01T00:00:00.000Z'}); expect(loadCart()).toHaveLength(1); expect(loadCatalogCache()?.products).toHaveLength(4); });
+ it('экранирует CSV и формирует итоги заказа',()=>{ const lines=deriveCartLines([{productId:'tea-002',quantity:2}],products); const order=buildOrderData({name:'Анна'},new Date().toISOString(),lines); const out=buildOrderCsv(order); expect(out.charCodeAt(0)).toBe(0xfeff); expect(out).toContain('"кавычка "" и ; перенос"'); expect(calculateTotals(lines).totalPrice).toBe(440); });
+});
