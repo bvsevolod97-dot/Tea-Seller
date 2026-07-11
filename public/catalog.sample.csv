@@ -1,0 +1,5 @@
+product_id;active;category;form;name;package_label;package_weight_g;price_rub;stock_g;sort_order;note
+tea-002;TRUE;Шу Пуэр;Блин 357 г;Темная яшма;25 г;25;220;344;20;Плотный вкус
+tea-005;TRUE;Шу Пуэр;Плитка 36 г;Пробиотик;1 шт.;36;400;72;50;
+tea-006;TRUE;Шу Пуэр;Плитка 60 г;Му Е Чунь;15 г;15;250;13;60;
+tea-016;TRUE;Шу Пуэр;Блин 100 г;Мэнхайский пломбир;1 блин;100;200;0;160;
