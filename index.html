@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Совместный заказ кофе</title>
+  <meta name="description" content="Калькулятор стоимости совместного заказа кофе с сохранением в localStorage и экспортом CSV.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero__content">
+      <div>
+        <p class="eyebrow">Калькулятор заказа</p>
+        <h1>Совместный заказ кофе</h1>
+        <p class="hero__text">Добавляйте сорта, покупателей и позиции заказа — приложение само посчитает стоимость каждого участника и общий итог.</p>
+      </div>
+      <div class="hero__actions">
+        <button class="button button--primary" id="exportCsvButton" type="button">Экспорт в CSV</button>
+        <button class="button button--ghost" id="resetButton" type="button">Очистить всё</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="card summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Итоги заказа</h2>
+      <div class="summary__grid">
+        <div class="summary__item">
+          <span>Общая масса</span>
+          <strong id="totalMass">0 г</strong>
+        </div>
+        <div class="summary__item">
+          <span>Общая стоимость</span>
+          <strong id="totalCost">0 ₽</strong>
+        </div>
+        <div class="summary__item">
+          <span>Покупателей</span>
+          <strong id="buyersCount">0</strong>
+        </div>
+        <div class="summary__item">
+          <span>Сортов кофе</span>
+          <strong id="coffeesCount">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="coffeeTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="coffeeTitle">Сорта кофе</h2>
+          <p>Укажите цену и массу одной упаковки. Стоимость считается пропорционально заказанной массе.</p>
+        </div>
+      </div>
+      <form class="form-grid" id="coffeeForm">
+        <label>Название сорта
+          <input id="coffeeName" type="text" placeholder="Например, Эфиопия Иргачеффе" required>
+        </label>
+        <label>Цена упаковки, ₽
+          <input id="coffeePrice" type="number" min="0" step="0.01" placeholder="1200" required>
+        </label>
+        <label>Масса упаковки, г
+          <input id="coffeePackMass" type="number" min="1" step="1" placeholder="250" required>
+        </label>
+        <button class="button button--primary" type="submit">Добавить сорт</button>
+      </form>
+      <div class="list" id="coffeeList" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="buyerTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="buyerTitle">Покупатели</h2>
+          <p>Добавьте участников заказа, затем назначьте им нужные сорта и массу.</p>
+        </div>
+      </div>
+      <form class="inline-form" id="buyerForm">
+        <label>Имя покупателя
+          <input id="buyerName" type="text" placeholder="Например, Анна" required>
+        </label>
+        <button class="button button--primary" type="submit">Добавить покупателя</button>
+      </form>
+      <div class="buyers" id="buyersList" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <template id="emptyStateTemplate">
+    <p class="empty-state">Пока ничего нет. Добавьте данные через форму выше.</p>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
